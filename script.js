@@ -1983,6 +1983,39 @@
             }
         });
 
+        let touchStartX = 0;
+        dom.reviewsCarousel.addEventListener(
+            'touchstart',
+            (event) => {
+                if (event.changedTouches && event.changedTouches[0]) {
+                    touchStartX = event.changedTouches[0].clientX;
+                }
+            },
+            { passive: true }
+        );
+
+        dom.reviewsCarousel.addEventListener(
+            'touchend',
+            (event) => {
+                if (!event.changedTouches || !event.changedTouches[0]) return;
+                const deltaX = event.changedTouches[0].clientX - touchStartX;
+                if (Math.abs(deltaX) > 40) {
+                    goToReview(deltaX < 0 ? state.activeReviewIndex + 1 : state.activeReviewIndex - 1);
+                }
+            },
+            { passive: true }
+        );
+
+        window.addEventListener(
+            'resize',
+            () => {
+                if (window.innerWidth > 1180 && !dom.mobileNav.hidden) {
+                    toggleMobileMenu(false);
+                }
+            },
+            { passive: true }
+        );
+
         dom.openReviewModalBtn.addEventListener('click', openReviewModal);
         dom.reviewCloseBtn.addEventListener('click', closeReviewModal);
         dom.reviewModal.addEventListener('click', (event) => {
